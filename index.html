@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>家庭资产管理</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-edit">
+                <h1 id="headerTitle" contenteditable="true">家庭资产管理</h1>
+                <p id="headerSubtitle" contenteditable="true">记录和管理家庭资产情况</p>
+            </div>
+        </header>
+        
+
+        
+        <div class="main-content">
+            <!-- 左侧导航菜单 -->
+            <nav class="sidebar" id="sidebar">
+                <div class="sidebar-toggle" id="sidebarToggle">
+                    <span class="toggle-icon">☰</span>
+                </div>
+                <ul>
+                    <li><a href="#overview" class="nav-link active"><span class="nav-icon">📊</span><span class="nav-text">资产概览</span></a></li>
+                    <li><a href="#asset-inventory" class="nav-link"><span class="nav-icon">📋</span><span class="nav-text">资产盘点</span></a></li>
+                    <li><a href="#fixed-assets" class="nav-link"><span class="nav-icon">🏠</span><span class="nav-text">固定资产</span></a></li>
+                    <li><a href="#deposits" class="nav-link"><span class="nav-icon">💰</span><span class="nav-text">存款管理</span></a></li>
+                    <li><a href="#investments" class="nav-link"><span class="nav-icon">📈</span><span class="nav-text">投资收益</span></a></li>
+                    <li><a href="#liabilities" class="nav-link"><span class="nav-icon">💳</span><span class="nav-text">负债管理</span></a></li>
+                    <li><a href="#income-expense" class="nav-link"><span class="nav-icon">💸</span><span class="nav-text">收支分析</span></a></li>
+                    <li><a href="#todo" class="nav-link"><span class="nav-icon">✅</span><span class="nav-text">代办事项</span></a></li>
+                    <li><a href="#insurance" class="nav-link"><span class="nav-icon">🛡️</span><span class="nav-text">保单管理</span></a></li>
+                    <li><a href="#settings" class="nav-link"><span class="nav-icon">⚙️</span><span class="nav-text">设置</span></a></li>
+                    <li><a href="#manual" class="nav-link"><span class="nav-icon">📖</span><span class="nav-text">使用说明</span></a></li>
+                </ul>
+            </nav>
+            
+            <!-- 右侧内容区域 -->
+            <div class="content">
+                <!-- 资产盘点页面 -->
+                <div id="asset-inventory-page" class="page">
+                    <section class="asset-inventory-management">
+                        <div class="section-header">
+                            <h2>资产盘点</h2>
+                        </div>
+                        
+                        <!-- 账户管理 -->
+                        <div class="account-management">
+                            <div class="account-header-section">
+                                <h3>资产账户</h3>
+                                <div class="account-settings-chart" onclick="toggleAccountSettings()">
+                                    <div class="chart-icon">⚙️</div>
+                                    <div class="chart-tooltip">账户设置</div>
+                                </div>
+                            </div>
+                            <div class="account-actions" id="accountActions" style="display: none;">
+                                <button class="btn" onclick="addAccount()">新增账户</button>
+                                <button class="btn" onclick="exportAccounts()">导出账户</button>
+                                <button class="btn" onclick="downloadAccountTemplate()">导入模板</button>
+                                <input type="file" id="accountFile" accept=".xlsx,.xls" style="display: none;">
+                                <button class="btn" onclick="importAccounts()">Excel导入</button>
+                                <div class="accounts-grid" id="accountsGrid">
+                                    <!-- 账户设置将通过JavaScript动态生成 -->
+                                </div>
+                            </div>
+                            <div class="accounts-container" id="accountsContainer">
+                                <!-- 账户将通过JavaScript动态生成 -->
+                            </div>
+                        </div>
+                        
+                        <!-- 账户详情 -->
+                        <div class="account-details" id="accountDetails" style="display: none;">
+                            <div class="details-header">
+                                <h3 id="currentAccountName">账户详情</h3>
+                                <button class="btn btn-sm" onclick="backToAccounts()">返回账户列表</button>
+                            </div>
+                            <div class="product-actions">
+                                <button class="btn" onclick="addProduct()">新增产品</button>
+                                <button class="btn" onclick="exportProducts()">导出产品</button>
+                                <button class="btn" onclick="downloadProductTemplate()">导入模板</button>
+                                <input type="file" id="productFile" accept=".xlsx,.xls" style="display: none;">
+                                <button class="btn" onclick="importProducts()">Excel导入</button>
+                            </div>
+                            <div class="products-container" id="productsContainer">
+                                <!-- 产品将通过JavaScript动态生成 -->
+                            </div>
+                        </div>
+                    </section>
+                </div>
+                
+                <!-- 设置页面 -->
+                <div id="settings-page" class="page">
+                    <section class="settings-management">
+                        <div class="section-header">
+                            <h2>系统设置</h2>
+                        </div>
+                        
+                        <div class="settings-section">
+                            <h3>数据管理</h3>
+                            <div class="settings-actions">
+                                <button class="btn" id="backupBtn">备份数据</button>
+                                <button class="btn" id="restoreBtn">恢复备份</button>
+                                <button class="btn" onclick="exportAllData()">一键导出所有数据</button>
+                                <input type="file" id="backupFile" accept=".json" style="display: none;">
+                            </div>
+                        </div>
+                        
+                        <div class="settings-section">
+                            <h3>净金融资产目标</h3>
+                            <div class="target-achievement">
+                                <div class="target-header">
+                                    <h4>目标设置</h4>
+                                    <div class="target-value">
+                                        <input type="number" id="targetInput" placeholder="0" class="inline-input">
+                                        <span class="unit">万元</span>
+                                        <button class="btn btn-sm" id="setTargetBtn">设置</button>
+                                    </div>
+                                </div>
+                                <div class="target-info">
+                                    <div class="progress-container">
+                                        <div class="progress-bar" id="progressBar"></div>
+                                    </div>
+                                    <div class="target-stats">
+                                        <span class="progress-percentage" id="progressPercentage">0%</span>
+                                        <span class="current-value">当前: <span id="currentValue">0</span> 万元</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+                
+                <!-- 负债管理页面 -->
+                <div id="liabilities-page" class="page">
+                    <section class="liabilities-management">
+                        <div class="section-header">
+                            <h2>负债管理</h2>
+                        </div>
+                        
+                        <div class="liabilities-stats">
+                            <div class="stat-card">
+                                <div class="stat-label">总负债</div>
+                                <div class="stat-value" id="totalLiabilities">¥0</div>
+                                <div class="stat-subtitle" id="liabilitiesCount">0项负债</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-label">负债率</div>
+                                <div class="stat-value" id="liabilitiesRate">0%</div>
+                                <div class="stat-subtitle" id="liabilitiesStatus">健康</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-label">月供总额</div>
+                                <div class="stat-value" id="monthlyPayment">¥0</div>
+                                <div class="stat-subtitle" id="paymentPercentage">占月收 0%</div>
+                            </div>
+                        </div>
+                        
+                        <!-- 负债分类管理表单 -->
+                        <div id="liabilityCategoriesFormContainer" class="asset-form">
+                            <h3>管理负债分类</h3>
+                            <div class="categories-list" id="liabilityCategoriesList">
+                                <!-- 分类列表将通过JavaScript动态添加 -->
+                            </div>
+                            <div class="add-category">
+                                <input type="text" id="liabilityNewCategory" placeholder="输入新分类">
+                                <button class="btn" onclick="addLiabilityCategory()">添加</button>
+                            </div>
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-secondary" onclick="document.getElementById('liabilityCategoriesFormContainer').style.display = 'none'">关闭</button>
+                            </div>
+                        </div>
+                        
+                        <div class="asset-actions">
+                            <button class="btn" id="addLiabilityBtn">添加负债</button>
+                            <button class="btn" onclick="downloadLiabilityTemplate()">导入模板</button>
+                            <button class="btn" onclick="importLiabilities()">Excel导入</button>
+                            <button class="btn" onclick="exportLiabilities()">导出</button>
+                            <button class="btn" onclick="toggleLiabilityCategoriesForm()">管理分类</button>
+                        </div>
+                        
+                        <div class="liabilities-table">
+                            <div class="table-header">
+                                <h3>负债明细</h3>
+                                <div class="table-controls">
+                                    <div class="year-month-selector">
+                                        <label for="liabilityYearMonthFilter">选择年月：</label>
+                                        <select id="liabilityYearMonthFilter">
+                                            <!-- 年月选项将通过JavaScript动态添加 -->
+                                        </select>
+                                    </div>
+                                    <button class="btn btn-sm" id="sortByAmountBtn">按金额排序</button>
+                                </div>
+                            </div>
+                            <table id="liabilitiesTable">
+                                <thead>
+                                    <tr>
+                                        <th>负债名称</th>
+                                        <th>类型</th>
+                                        <th>金额</th>
+                                        <th>利率</th>
+                                        <th>期限</th>
+                                        <th>月供</th>
+                                        <th>更新时间</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="liabilitiesTableBody">
+                                    <!-- 负债数据将通过JavaScript动态添加 -->
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div id="liabilityFormContainer" class="asset-form">
+                            <h3>添加负债</h3>
+                            <form id="liabilityForm">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="liabilityName">负债名称</label>
+                                        <input type="text" id="liabilityName" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="liabilityType">类型</label>
+                                        <select id="liabilityType" required>
+                                            <option value="longTerm">长期负债</option>
+                                            <option value="mediumTerm">中期负债</option>
+                                            <option value="shortTerm">短期负债</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="liabilityAmount">金额</label>
+                                        <input type="number" id="liabilityAmount" step="0.01" min="0" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="liabilityInterestRate">利率</label>
+                                        <input type="number" id="liabilityInterestRate" step="0.01" min="0" required>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="liabilityTerm">期限</label>
+                                        <input type="number" id="liabilityTerm" min="1" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="liabilityTermUnit">期限单位</label>
+                                        <select id="liabilityTermUnit" required>
+                                            <option value="month">月</option>
+                                            <option value="year">年</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="liabilityMonthlyPayment">月供</label>
+                                        <input type="number" id="liabilityMonthlyPayment" step="0.01" min="0" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="liabilityOwner">负债人</label>
+                                        <input type="text" id="liabilityOwner">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="liabilityDescription">描述</label>
+                                    <textarea id="liabilityDescription"></textarea>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="submit" class="btn">保存</button>
+                                    <button type="button" class="btn btn-secondary" id="cancelLiabilityFormBtn">取消</button>
+                                </div>
+                            </form>
+                        </div>
+                    </section>
+                </div>
+                
+                <!-- 资产概览页面 -->
+                <div id="overview-page" class="page active">
+                    <section class="asset-overview">
+                        <h2>资产概览</h2>
+                        <div class="asset-date" id="assetOverviewDate"></div>
+                        <div class="overview-cards">
+                            <div class="overview-card">
+                                <span class="label">金融资产</span>
+                                <span class="value" id="financialAssets">¥0</span>
+                            </div>
+                            <div class="overview-card">
+                                <span class="label">负债</span>
+                                <span class="value" id="liabilities">¥0</span>
+                            </div>
+                            <div class="overview-card">
+                                <span class="label">固定资产</span>
+                                <span class="value" id="fixedAssets">¥0</span>
+                            </div>
+                            <div class="overview-card">
+                                <span class="label">目标达成</span>
+                                <span class="value" id="targetAchievement">0%</span>
+                            </div>
+                        </div>
+                        
+                        <div class="category-amounts">
+                            <h3>金融资产风险分布</h3>
+                            <div id="categoryAmountsList">
+                                <!-- 分类金额将通过JavaScript动态添加 -->
+                            </div>
+                        </div>
+                        
+                        <div class="trend-chart">
+                            <h3>资产趋势</h3>
+                            <div class="chart-controls">
+                                <label><input type="radio" name="chartType" value="netFinancial" checked> 净金融资产</label>
+                                <label><input type="radio" name="chartType" value="net"> 净资产</label>
+                                <label><input type="radio" name="chartType" value="financial"> 金融资产</label>
+                                <label><input type="radio" name="chartType" value="liability"> 负债</label>
+                                <label><input type="radio" name="chartType" value="fixed"> 固定资产</label>
+                                <label><input type="radio" name="chartType" value="receivable"> 应收款</label>
+                            </div>
+                            <canvas id="assetTrendChart"></canvas>
+                        </div>
+                        
+                        <div style="height: 40px;"></div>
+                        
+                        <section class="asset-details">
+                            <h2>资产明细</h2>
+                            
+                            <div class="asset-actions">
+                                <button class="btn" id="addAssetBtn">添加资产</button>
+                                <button class="btn" id="importExcelBtn">Excel导入</button>
+                                <button class="btn" id="exportExcelBtn">导出</button>
+                                <button class="btn" id="downloadTemplateBtn">导入模板</button>
+                                <input type="file" id="excelFile" accept=".xlsx,.xls" style="display: none;">
+                                <button class="btn" id="manageCategoriesBtn">管理分类</button>
+                                <button class="btn" id="manageAssetTypesBtn">管理资产类型</button>
+                            </div>
+                            
+                            <div class="year-month-selector">
+                            <label for="assetYearMonthFilter">选择年月：</label>
+                            <select id="assetYearMonthFilter">
+                                <!-- 年月选项将通过JavaScript动态添加 -->
+                            </select>
+                        </div>
+                            
+                            <div id="assetFormContainer" class="asset-form">
+                                <h3>添加资产</h3>
+                                <form id="assetForm">
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="platformName">平台名称</label>
+                                            <input type="text" id="platformName">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="productName">产品名称</label>
+                                            <input type="text" id="productName">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="productShortName">产品简称</label>
+                                            <input type="text" id="productShortName">
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="assetAmount">金额</label>
+                                            <input type="number" id="assetAmount" step="0.01">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="assetCategory">分类</label>
+                                            <select id="assetCategory">
+                                                <!-- 分类选项将通过JavaScript动态添加 -->
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="assetDate">资产时点</label>
+                                            <input type="date" id="assetDate">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="assetType">类型</label>
+                                            <select id="assetType"></select>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="assetDescription">描述</label>
+                                        <textarea id="assetDescription"></textarea>
+                                    </div>
+                                    <div class="form-actions">
+                                        <button type="submit" class="btn">保存</button>
+                                        <button type="button" class="btn btn-secondary" id="cancelFormBtn">取消</button>
+                                    </div>
+                                </form>
+                            </div>
+                            
+                            <div id="categoriesModal" class="modal">
+                                <div class="modal-content">
+                                    <h3>管理分类</h3>
+                                    <div class="categories-list" id="categoriesList">
+                                        <!-- 分类列表将通过JavaScript动态添加 -->
+                                    </div>
+                                    <div class="add-category">
+                                        <input type="text" id="newCategory" placeholder="输入新分类">
+                                        <button class="btn" id="addCategoryBtn">添加</button>
+                                    </div>
+                                    <div class="modal-actions">
+                                        <button class="btn btn-secondary" id="closeCategoriesModal">关闭</button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="asset-table">
+                                <table id="assetTable">
+                                    <thead>
+                                    <tr>
+                                        <th>平台名称</th>
+                                        <th>产品名称</th>
+                                        <th>产品简称</th>
+                                        <th>金额</th>
+                                        <th>分类</th>
+                                        <th>资产时点</th>
+                                        <th>类型</th>
+                                        <th>描述</th>
+                                        <th>更新时间</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                    <tbody id="assetTableBody">
+                                        <!-- 资产数据将通过JavaScript动态添加 -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <!-- 资产类型管理模态框 -->
+                            <div id="assetTypesModal" class="modal">
+                                <div class="modal-content">
+                                    <h3>管理资产类型</h3>
+                                    <div class="categories-list" id="assetTypesList">
+                                        <!-- 资产类型列表将通过JavaScript动态添加 -->
+                                    </div>
+                                    <div class="add-category">
+                                        <input type="text" id="newAssetTypeName" placeholder="输入新资产类型名称">
+                                        <button class="btn" onclick="addAssetType()">添加</button>
+                                    </div>
+                                    <div class="modal-actions">
+                                        <button class="btn btn-secondary" id="closeAssetTypesModal">关闭</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    </section>
+                </div>
+                
+                <!-- 固定资产页面 -->
+                <div id="fixed-assets-page" class="page">
+                    <section class="fixed-assets">
+                        <h2>固定资产</h2>
+                        
+                        <div id="fixedAssetStats" class="fixed-asset-stats">
+                            <!-- 固定资产统计将通过JavaScript动态添加 -->
+                        </div>
+                        
+                        <div class="asset-actions">
+                            <button class="btn" id="addFixedAssetBtn">添加固定资产</button>
+                            <button class="btn" id="importFixedAssetsBtn">Excel导入</button>
+                            <button class="btn" id="exportFixedAssetsBtn">导出</button>
+                            <button class="btn" id="exportFixedAssetsDetailsBtn">导出明细</button>
+                            <button class="btn" id="downloadFixedAssetsTemplateBtn">导入模板</button>
+                            <input type="file" id="fixedAssetsFile" accept=".xlsx,.xls" style="display: none;">
+                            <button class="btn" id="manageFixedAssetCategoriesBtn">管理分类</button>
+                        </div>
+                        
+                        <div id="fixedAssetFormContainer" class="asset-form">
+                            <h3>添加固定资产</h3>
+                            <form id="fixedAssetForm">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="fixedAssetCategory">分类</label>
+                                        <select id="fixedAssetCategory" required>
+                                            <option value="房产">房产</option>
+                                            <option value="车辆">车辆</option>
+                                            <option value="设备">设备</option>
+                                            <option value="黄金">黄金</option>
+                                            <option value="其他">其他</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="fixedAssetName">资产名称</label>
+                                        <input type="text" id="fixedAssetName" required>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="fixedAssetPurchaseDate">购买日期</label>
+                                        <input type="date" id="fixedAssetPurchaseDate">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="fixedAssetPurchaseValue">购入价值</label>
+                                        <input type="number" id="fixedAssetPurchaseValue" step="0.01" min="0">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="fixedAssetCurrentValue">当前价值</label>
+                                        <input type="number" id="fixedAssetCurrentValue" step="0.01" min="0">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="fixedAssetWeight">重量（g）</label>
+                                        <input type="number" id="fixedAssetWeight" step="0.01" min="0">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="fixedAssetDescription">描述</label>
+                                    <textarea id="fixedAssetDescription"></textarea>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="submit" class="btn">保存</button>
+                                    <button type="button" class="btn btn-secondary" id="cancelFixedAssetFormBtn">取消</button>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <div id="disposeFixedAssetFormContainer" class="asset-form">
+                            <h3>处置固定资产</h3>
+                            <form id="disposeFixedAssetForm">
+                                <input type="hidden" id="disposeFixedAssetId">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="disposeDate">处置日期</label>
+                                        <input type="date" id="disposeDate" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="disposeAmount">处置金额</label>
+                                        <input type="number" id="disposeAmount" step="0.01" min="0" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="disposeDescription">描述</label>
+                                    <textarea id="disposeDescription"></textarea>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="submit" class="btn">保存</button>
+                                    <button type="button" class="btn btn-secondary" id="cancelDisposeFixedAssetFormBtn">取消</button>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <div id="editDisposedFixedAssetFormContainer" class="asset-form">
+                            <h3>编辑已处置固定资产</h3>
+                            <form id="editDisposedFixedAssetForm">
+                                <input type="hidden" id="editDisposedFixedAssetId">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="editDisposedAssetName">资产名称</label>
+                                        <input type="text" id="editDisposedAssetName" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="editDisposedPurchaseValue">购买价值</label>
+                                        <input type="number" id="editDisposedPurchaseValue" step="0.01" min="0" required>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="editDisposedPurchaseDate">购买日期</label>
+                                        <input type="date" id="editDisposedPurchaseDate" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="editDisposedAmount">处置金额</label>
+                                        <input type="number" id="editDisposedAmount" step="0.01" min="0" required>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="editDisposedDate">处置日期</label>
+                                        <input type="date" id="editDisposedDate" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="editDisposedCategory">分类</label>
+                                        <select id="editDisposedCategory" required>
+                                            <option value="房产">房产</option>
+                                            <option value="车辆">车辆</option>
+                                            <option value="设备">设备</option>
+                                            <option value="黄金">黄金</option>
+                                            <option value="其他">其他</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="editDisposedWeight">重量（g）</label>
+                                        <input type="number" id="editDisposedWeight" step="0.01" min="0">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="editDisposedDescription">描述</label>
+                                    <textarea id="editDisposedDescription"></textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label for="editDisposedDisposeDescription">处置描述</label>
+                                    <textarea id="editDisposedDisposeDescription"></textarea>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="submit" class="btn">保存</button>
+                                    <button type="button" class="btn btn-secondary" id="cancelEditDisposedFixedAssetFormBtn">取消</button>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <div class="asset-table">
+                            <table id="fixedAssetTable">
+                                <thead>
+                                    <tr>
+                                        <th>序号</th>
+                                        <th>资产名称</th>
+                                        <th>购入价值</th>
+                                        <th>当前价值</th>
+                                        <th>购买日期</th>
+                                        <th>重量（g）</th>
+                                        <th>描述</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="fixedAssetTableBody">
+                                    <!-- 固定资产数据将通过JavaScript动态添加 -->
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <th colspan="2">合计</th>
+                                        <th id="totalPurchaseValue">¥0</th>
+                                        <th id="totalCurrentValue">¥0</th>
+                                        <th colspan="1"></th>
+                                        <th id="totalWeight">0g</th>
+                                        <th colspan="2"></th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                        
+                        <div class="asset-table">
+                            <h3>已处置固定资产</h3>
+                            <table id="disposedFixedAssetTable">
+                                <thead>
+                                    <tr>
+                                        <th>资产名称</th>
+                                        <th>购买价值</th>
+                                        <th>购买日期</th>
+                                        <th>处置金额</th>
+                                        <th>处置日期</th>
+                                        <th>分类</th>
+                                        <th>重量（g）</th>
+                                        <th>描述</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="disposedFixedAssetTableBody">
+                                    <!-- 已处置固定资产数据将通过JavaScript动态添加 -->
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div id="fixedAssetCategoriesModal" class="modal">
+                            <div class="modal-content">
+                                <h3>管理固定资产分类</h3>
+                                <div class="categories-list" id="fixedAssetCategoriesList">
+                                    <!-- 分类列表将通过JavaScript动态添加 -->
+                                </div>
+                                <div class="add-category">
+                                    <input type="text" id="newFixedAssetCategory" placeholder="输入新分类">
+                                    <button class="btn" id="addFixedAssetCategoryBtn">添加</button>
+                                </div>
+                                <div class="modal-actions">
+                                    <button class="btn btn-secondary" id="closeFixedAssetCategoriesModal">关闭</button>
+                                </div>
+                            </div>
+                        </div>
+
+
+                    </section>
+                </div>
+                
+                <!-- 收支分析页面 -->
+                <div id="income-expense-page" class="page">
+                    <section class="income-expense">
+                        <h2>收支分析</h2>
+                        
+
+                        
+                        <div class="all-years-chart">
+                            <h3>历年收支趋势</h3>
+                            <canvas id="allYearsChart"></canvas>
+                        </div>
+                        
+                        <div class="yearly-category-charts">
+                            <h3>历年分类趋势</h3>
+                            <div class="charts-container">
+                                <div class="chart-item">
+                                    <h4>历年收入分类</h4>
+                                    <canvas id="yearlyIncomeChart"></canvas>
+                                </div>
+                                <div class="chart-item">
+                                    <h4>历年支出分类</h4>
+                                    <canvas id="yearlyExpenseChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="year-selector">
+                            <label for="yearSelect">选择年份：</label>
+                            <select id="yearSelect">
+                                <!-- 年份选项将通过JavaScript动态添加 -->
+                            </select>
+                        </div>
+                        
+                        <div class="income-expense-overview">
+                            <h3>收支概览</h3>
+                            <div class="overview-cards">
+                                <div class="overview-card">
+                                    <span class="label">总收入</span>
+                                    <span class="value" id="totalIncome">¥0</span>
+                                </div>
+                                <div class="overview-card">
+                                    <span class="label">总支出</span>
+                                    <span class="value" id="totalExpense">¥0</span>
+                                </div>
+                                <div class="overview-card">
+                                    <span class="label">结余</span>
+                                    <span class="value" id="balance">¥0</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="category-tables">
+                            <h3>收支分类明细</h3>
+                            <div class="tables-container">
+                                <div class="table-item">
+                                    <h4 class="category-header income-header"><span class="category-icon">📈</span>年收入</h4>
+                                    <div id="incomeCategoryTable" class="category-card">
+                                        <!-- 收入分类明细将通过JavaScript动态添加 -->
+                                    </div>
+                                </div>
+                                <div class="table-item">
+                                    <h4 class="category-header expense-header"><span class="category-icon">📉</span>年支出</h4>
+                                    <div id="expenseCategoryTable" class="category-card">
+                                        <!-- 支出分类明细将通过JavaScript动态添加 -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="asset-actions">
+                            <button class="btn" id="addIncomeBtn">添加收入</button>
+                            <button class="btn" id="addExpenseBtn">添加支出</button>
+                            <button class="btn" id="importIncomeExpenseBtn">Excel导入</button>
+                            <button class="btn" id="exportIncomeExpenseBtn">导出</button>
+                            <button class="btn" id="downloadIncomeExpenseTemplateBtn">导入模板</button>
+                            <input type="file" id="incomeExpenseFile" accept=".xlsx,.xls" style="display: none;">
+                            <button class="btn" id="manageIncomeCategoriesBtn">管理收入分类</button>
+                            <button class="btn" id="manageExpenseCategoriesBtn">管理支出分类</button>
+                        </div>
+                        
+                        <div id="incomeFormContainer" class="asset-form">
+                            <h3>添加收入</h3>
+                            <form id="incomeForm">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="incomeAmount">金额</label>
+                                        <input type="number" id="incomeAmount" step="0.01" min="0" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="incomeCategory">分类</label>
+                                        <select id="incomeCategory" required>
+                                            <option value="工资">工资</option>
+                                            <option value="投资收益">投资收益</option>
+                                            <option value="其他收入">其他收入</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="incomeName">收入名称</label>
+                                        <input type="text" id="incomeName" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="incomeYear">年份</label>
+                                        <select id="incomeYear" required>
+                                            <!-- 年份选项将通过JavaScript动态添加 -->
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="incomeRemark">备注</label>
+                                    <textarea id="incomeRemark"></textarea>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="submit" class="btn">保存</button>
+                                    <button type="button" class="btn btn-secondary" id="cancelIncomeFormBtn">取消</button>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <div id="expenseFormContainer" class="asset-form">
+                            <h3>添加支出</h3>
+                            <form id="expenseForm">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="expenseAmount">金额</label>
+                                        <input type="number" id="expenseAmount" step="0.01" min="0" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="expenseCategory">分类</label>
+                                        <select id="expenseCategory" required>
+                                            <option value="餐饮">餐饮</option>
+                                            <option value="购物">购物</option>
+                                            <option value="交通">交通</option>
+                                            <option value="娱乐">娱乐</option>
+                                            <option value="医疗">医疗</option>
+                                            <option value="教育">教育</option>
+                                            <option value="其他支出">其他支出</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="expenseName">支出名称</label>
+                                        <input type="text" id="expenseName" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="expenseYear">年份</label>
+                                        <select id="expenseYear" required>
+                                            <!-- 年份选项将通过JavaScript动态添加 -->
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="expenseRemark">备注</label>
+                                    <textarea id="expenseRemark"></textarea>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="submit" class="btn">保存</button>
+                                    <button type="button" class="btn btn-secondary" id="cancelExpenseFormBtn">取消</button>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <div id="incomeCategoriesModal" class="modal">
+                            <div class="modal-content">
+                                <h3>管理收入分类</h3>
+                                <div class="categories-list" id="incomeCategoriesList">
+                                    <!-- 分类列表将通过JavaScript动态添加 -->
+                                </div>
+                                <div class="add-category">
+                                    <input type="text" id="newIncomeCategory" placeholder="输入新分类">
+                                    <button class="btn" id="addIncomeCategoryBtn">添加</button>
+                                </div>
+                                <div class="modal-actions">
+                                    <button class="btn btn-secondary" id="closeIncomeCategoriesModal">关闭</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div id="expenseCategoriesModal" class="modal">
+                            <div class="modal-content">
+                                <h3>管理支出分类</h3>
+                                <div class="categories-list" id="expenseCategoriesList">
+                                    <!-- 分类列表将通过JavaScript动态添加 -->
+                                </div>
+                                <div class="add-category">
+                                    <input type="text" id="newExpenseCategory" placeholder="输入新分类">
+                                    <button class="btn" id="addExpenseCategoryBtn">添加</button>
+                                </div>
+                                <div class="modal-actions">
+                                    <button class="btn btn-secondary" id="closeExpenseCategoriesModal">关闭</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="asset-table">
+                            <h3>收支明细</h3>
+                            <table id="incomeExpenseTable">
+                                <thead>
+                                    <tr>
+                                        <th>序号</th>
+                                        <th>名称</th>
+                                        <th>类型</th>
+                                        <th>金额</th>
+                                        <th>分类</th>
+                                        <th>年份</th>
+                                        <th>备注</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="incomeExpenseTableBody">
+                                    <!-- 收支数据将通过JavaScript动态添加 -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </section>
+                </div>
+                
+                <!-- 存款管理页面 -->
+                <div id="deposits-page" class="page">
+                    <section class="deposits">
+                        <h2 contenteditable="true" onblur="saveDepositTitle(this.innerText)">我的银行存款记录</h2>
+                        
+                        <!-- 1. 概览卡片 -->
+                        <div class="overview-cards" id="depositStats">
+                            <!-- 统计数据将通过JavaScript动态生成 -->
+                        </div>
+                        
+                        <!-- 2. 存款统计图表 -->
+                        <h3>存款统计分析</h3>
+                        <div class="charts-container">
+                            <div class="chart-item">
+                                <h4>未来12个月分布</h4>
+                                <canvas id="deposit12MonthsChart"></canvas>
+                            </div>
+                            <div class="chart-item">
+                                <h4>未来年度分布</h4>
+                                <canvas id="depositYearsChart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <!-- 3. 操作按钮 -->
+                        <div class="asset-actions">
+                            <button class="btn" onclick="toggleDepositForm()">添加存款</button>
+                            <button class="btn" onclick="downloadDepositTemplate()">导入模板</button>
+                            <button class="btn" onclick="importDeposits()">Excel导入</button>
+                            <button class="btn" onclick="exportDeposits()">导出</button>
+                            <button class="btn" onclick="toggleDepositCategoryModal()">管理存款分类</button>
+                        </div>
+                        
+                        <!-- 存款表单 -->
+                        <div id="depositFormContainer" class="asset-form">
+                            <h3>添加/编辑存款</h3>
+                            <form id="depositForm" onsubmit="addDeposit(); return false;">
+                                <input type="hidden" id="depositId">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="depositBankName">银行名称</label>
+                                        <input type="text" id="depositBankName" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="depositCategory">存款分类</label>
+                                        <select id="depositCategory" required>
+                                            <!-- 分类将通过JavaScript动态生成 -->
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="depositPrincipal">本金</label>
+                                        <input type="number" id="depositPrincipal" step="0.01" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="depositInterestRate">年利率 (%)</label>
+                                        <input type="number" id="depositInterestRate" step="0.01" required>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="depositDuration">时长</label>
+                                        <input type="number" id="depositDuration" step="1" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="depositDurationUnit">单位</label>
+                                        <select id="depositDurationUnit" required>
+                                            <option value="year">年</option>
+                                            <option value="month">月</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="depositStartDate">起息日</label>
+                                        <input type="date" id="depositStartDate" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="depositEndDate">到期日</label>
+                                        <input type="date" id="depositEndDate" readonly>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="depositTotalInterest">预计总利息</label>
+                                        <input type="number" id="depositTotalInterest" step="0.01" readonly>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="depositTotalAmount">本息合计</label>
+                                        <input type="number" id="depositTotalAmount" step="0.01" readonly>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="depositCurrentInterest">当前收益</label>
+                                    <input type="number" id="depositCurrentInterest" step="0.01" readonly>
+                                </div>
+                                <div class="form-group">
+                                    <label for="depositDescription">备注</label>
+                                    <textarea id="depositDescription"></textarea>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="submit" class="btn">保存</button>
+                                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('depositFormContainer').style.display = 'none';">取消</button>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <!-- 管理存款分类模态框 -->
+                        <div id="depositCategoryModal" class="modal">
+                            <div class="modal-content">
+                                <h3>管理存款分类</h3>
+                                <div class="categories-list" id="depositCategoryList">
+                                    <!-- 分类列表将通过JavaScript动态生成 -->
+                                </div>
+                                <div class="add-category">
+                                    <input type="text" id="newDepositCategory" placeholder="输入新分类">
+                                    <button class="btn" onclick="addDepositCategory()">添加</button>
+                                </div>
+                                <div class="modal-actions">
+                                    <button class="btn btn-secondary" onclick="toggleDepositCategoryModal()">关闭</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 4. 存款明细 -->
+                        <h3>存款明细</h3>
+                        <div class="table-container">
+                            <table id="depositTable">
+                                <thead>
+                                    <tr>
+                                        <th>序号</th>
+                                        <th>银行名称</th>
+                                        <th>存款分类</th>
+                                        <th>本金</th>
+                                        <th>年利率</th>
+                                        <th>时长</th>
+                                        <th>单位</th>
+                                        <th>起息日 <button class="sort-btn" onclick="sortDeposits('startDate')">↑↓</button></th>
+                                        <th>到期日 <button class="sort-btn" onclick="sortDeposits('endDate')">↑↓</button></th>
+                                        <th>剩余天数</th>
+                                        <th>预计总利息</th>
+                                        <th>本息合计</th>
+                                        <th>当前收益</th>
+                                        <th>备注</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="depositTableBody">
+                                    <!-- 数据将通过JavaScript动态生成 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+                
+                <!-- 投资收益页面 -->
+                <div id="investments-page" class="page">
+                    <section class="investments">
+                        <h2>投资收益</h2>
+                        
+                        <!-- 每年收益趋势图 -->
+                        <h3>每年收益趋势</h3>
+                        <div class="chart-container">
+                            <canvas id="investmentTrendChart"></canvas>
+                        </div>
+                        
+                        <!-- 操作按钮 -->
+                        <div class="asset-actions">
+                            <button class="btn" onclick="toggleInvestmentForm()">添加投资收益</button>
+                            <button class="btn" onclick="downloadInvestmentTemplate()">导入模板</button>
+                            <button class="btn" onclick="importInvestments()">Excel导入</button>
+                            <button class="btn" onclick="exportInvestments()">导出</button>
+                            <button class="btn" onclick="toggleInvestmentCategoriesForm()">管理分类</button>
+                        </div>
+                        
+                        <!-- 收益表单 -->
+                        <div id="investmentFormContainer" class="asset-form">
+                            <h3>添加/编辑投资收益</h3>
+                            <form id="investmentForm" onsubmit="addInvestment(); return false;">
+                                <input type="hidden" id="investmentId">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="investmentPlatform">平台名称</label>
+                                        <input type="text" id="investmentPlatform" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="investmentCategory">分类</label>
+                                        <select id="investmentCategory" required>
+                                            <!-- 分类将通过JavaScript动态生成 -->
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="investmentYear">年份</label>
+                                        <input type="number" id="investmentYear" min="2000" max="2100" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="investmentAmount">收益金额</label>
+                                        <input type="number" id="investmentAmount" step="0.01" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="investmentDescription">备注</label>
+                                    <textarea id="investmentDescription"></textarea>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="submit" class="btn">保存</button>
+                                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('investmentFormContainer').style.display = 'none';">取消</button>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <!-- 投资分类管理表单 -->
+                        <div id="investmentCategoriesFormContainer" class="form-container" style="display: none;">
+                            <h3>管理投资分类</h3>
+                            <div class="categories-list" id="investmentCategoriesList">
+                                <!-- 分类列表将通过JavaScript动态生成 -->
+                            </div>
+                            <div class="add-category">
+                                <input type="text" id="investmentNewCategory" placeholder="输入新分类">
+                                <button class="btn" onclick="addInvestmentCategory()">添加</button>
+                            </div>
+                            <div class="form-actions">
+                                <button type="button" class="btn" onclick="document.getElementById('investmentCategoriesFormContainer').style.display = 'none';">关闭</button>
+                            </div>
+                        </div>
+                        
+                        <!-- 年份选择 -->
+                        <div class="year-selector">
+                            <label for="investmentYearFilter">选择年份：</label>
+                            <select id="investmentYearFilter" onchange="filterInvestmentsByYear()">
+                                <option value="all">全部年份</option>
+                                <!-- 年份选项将通过JavaScript动态生成 -->
+                            </select>
+                        </div>
+                        
+                        <!-- 收益汇总卡片和分类图表 -->
+                        <div id="investmentSummary">
+                            <!-- 收益汇总卡片和分类图表将通过JavaScript动态生成 -->
+                        </div>
+                        
+                        <!-- 投资收益明细 -->
+                        <h3>投资收益明细</h3>
+                        <div class="table-container">
+                            <table id="investmentTable">
+                                <thead>
+                                    <tr>
+                                        <th>平台名称</th>
+                                        <th>分类</th>
+                                        <th>年份</th>
+                                        <th>收益金额</th>
+                                        <th>备注</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="investmentTableBody">
+                                    <!-- 数据将通过JavaScript动态生成 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- 代办事项页面 -->
+                <div id="todo-page" class="page">
+                    <section class="todo-section">
+                        <h2>代办事项</h2>
+                        
+                        <!-- 操作按钮 -->
+                        <div class="asset-actions">
+                            <button class="btn" onclick="toggleTodoForm()">添加代办事项</button>
+                            <button class="btn" onclick="importTodos()">Excel导入</button>
+                            <button class="btn" onclick="exportTodos()">导出</button>
+                            <button class="btn" onclick="downloadTodoTemplate()">导入模板</button>
+                            <input type="file" id="todoFile" accept=".xlsx,.xls" style="display: none;">
+                            <button class="btn" onclick="toggleTodoCategoriesForm()">管理分类</button>
+
+                            <select id="todoCategoryFilter" onchange="filterTodos()">
+                                <option value="all">全部分类</option>
+                                <!-- 分类选项将通过JavaScript动态添加 -->
+                            </select>
+                            <select id="todoSyncFilter" onchange="filterTodos()">
+                                <option value="all">全部状态</option>
+                                <option value="synced">同步数据</option>
+                                <option value="manual">非同步数据</option>
+                            </select>
+                        </div>
+                        
+                        <!-- 日历视图 -->
+                        <div id="todoCalendarView" class="calendar-view">
+                            <div class="calendar-header">
+                                <button class="btn btn-sm" onclick="changeMonth(-1)">&lt;</button>
+                                <h3 id="currentMonthYear"></h3>
+                                <button class="btn btn-sm" onclick="changeMonth(1)">&gt;</button>
+                            </div>
+                            <div class="calendar-grid" id="calendarGrid"></div>
+                        </div>
+                        
+                        <!-- 代办事项表单 -->
+                        <div id="todoFormContainer" class="asset-form" style="display: none;">
+                            <h3>添加/编辑代办事项</h3>
+                            <form id="todoForm" onsubmit="addTodo(); return false;">
+                                <input type="hidden" id="todoId">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="todoDate">时间</label>
+                                        <input type="date" id="todoDate" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="todoCategory">事项分类</label>
+                                        <select id="todoCategory" required>
+                                            <!-- 分类将通过JavaScript动态生成 -->
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="todoTitle">事项</label>
+                                    <input type="text" id="todoTitle" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="todoDescription">备注</label>
+                                    <textarea id="todoDescription"></textarea>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="submit" class="btn">保存</button>
+                                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('todoFormContainer').style.display = 'none';">取消</button>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <!-- 代办事项分类管理表单 -->
+                        <div id="todoCategoriesFormContainer" class="form-container" style="display: none;">
+                            <h3>管理事项分类</h3>
+                            <div class="form-group">
+                                <label for="todoNewCategory">添加分类</label>
+                                <input type="text" id="todoNewCategory">
+                                <button class="btn" onclick="addTodoCategory()">添加</button>
+                            </div>
+                            <div class="categories-list" id="todoCategoriesList">
+                                <!-- 分类列表将通过JavaScript动态生成 -->
+                            </div>
+                            <div class="form-actions">
+                                <button type="button" class="btn" onclick="document.getElementById('todoCategoriesFormContainer').style.display = 'none';">关闭</button>
+                            </div>
+                        </div>
+                        
+                        <!-- 代办事项表格 -->
+                        <div class="table-container">
+                            <table id="todoTable">
+                                <thead>
+                                    <tr>
+                                    <th>序号</th>
+                                    <th>时间</th>
+                                    <th>事项分类</th>
+                                    <th>事项</th>
+                                    <th>备注</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                                </thead>
+                                <tbody id="todoTableBody">
+                                    <!-- 代办事项将通过JavaScript动态添加 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- 保单管理页面 -->
+                <div id="insurance-page" class="page">
+                    <section class="insurance-section">
+                        <h2>保单管理</h2>
+                        
+                        <!-- 可编辑文本区域 -->
+                        <div class="editable-text-container">
+                            <div id="insuranceDescription" class="editable-text" contenteditable="true" onblur="saveInsuranceDescription()">保险的本质，是通过支出一笔小的、确定的费用，把可能发生的、个人无力承担的经济损失转移出去。简单来说，保险是帮我们分散风险的工具。保险最大的风险是你购买的保障并没有给你带来预期的保障。</div>
+                        </div>
+                        
+                        <!-- 保险概览图 -->
+                        <div class="insurance-overview">
+                            <div class="overview-header">
+                                <h3>保险概览</h3>
+                                <div class="overview-stats">
+                                    <span>共 <strong id="insuranceTotal">0</strong> 项</span>
+                                    <span>每年保费: <strong id="insuranceAnnualPremium">¥0.00</strong></span>
+                                </div>
+                            </div>
+                            <table class="insurance-grid">
+                                <thead>
+                                    <tr class="grid-header">
+                                        <th class="cell empty"></th>
+                                        <th class="cell header">医保</th>
+                                        <th class="cell header">意外</th>
+                                        <th class="cell header">医疗</th>
+                                        <th class="cell header">重疾</th>
+                                        <th class="cell header">寿险</th>
+                                        <th class="cell header">其他</th>
+                                        <th class="cell header">总计</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="insuranceGridBody"></tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- 操作按钮 -->
+                        <div class="asset-actions">
+                            <button class="btn" onclick="toggleInsuranceForm()">添加保单</button>
+                            <button class="btn" onclick="importInsurances()">Excel导入</button>
+                            <button class="btn" onclick="exportInsurances()">导出</button>
+                            <button class="btn" onclick="downloadInsuranceTemplate()">导入模板</button>
+                            <input type="file" id="insuranceFile" accept=".xlsx,.xls" style="display: none;">
+                            <button class="btn" onclick="toggleInsuranceCategoriesForm()">管理分类</button>
+                            <button class="btn" onclick="toggleFamilyMembersForm()">管理家庭成员</button>
+                            <button class="btn" id="toggleInsuranceDetailsBtn" onclick="toggleInsuranceDetails()">展开详情</button>
+                        </div>
+                        
+                        <!-- 保单表单 -->
+                        <div id="insuranceFormContainer" class="asset-form" style="display: none;">
+                            <h3>添加/编辑保单</h3>
+                            <form id="insuranceForm" onsubmit="addInsurance(); return false;">
+                                <input type="hidden" id="insuranceId">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="insuranceInsured">被保险人</label>
+                                        <select id="insuranceInsured">
+                                            <!-- 家庭成员将通过JavaScript动态生成 -->
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="insuranceName">保险名</label>
+                                        <input type="text" id="insuranceName">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="insuranceCategory">保险类型</label>
+                                        <select id="insuranceCategory">
+                                            <!-- 分类将通过JavaScript动态生成 -->
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="insuranceCompany">保险公司</label>
+                                        <input type="text" id="insuranceCompany">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="insuranceAmount">保额</label>
+                                        <input type="number" id="insuranceAmount" step="0.01" min="0">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="insurancePaymentYears">缴费年限</label>
+                                        <input type="text" id="insurancePaymentYears" placeholder="如：终身、20年等">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="insuranceTerm">保障期限</label>
+                                        <input type="text" id="insuranceTerm" placeholder="如：终身、30年等">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="insurancePremium">保费</label>
+                                        <input type="number" id="insurancePremium" step="0.01" min="0">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="insuranceRenewalDate">续保时间</label>
+                                        <input type="date" id="insuranceRenewalDate">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="insuranceHolder">投保人</label>
+                                        <select id="insuranceHolder">
+                                            <!-- 家庭成员将通过JavaScript动态生成 -->
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="insuranceBeneficiary">受益人</label>
+                                        <input type="text" id="insuranceBeneficiary" placeholder="如：本人、配偶等">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="insuranceAutoRenew">自动续保</label>
+                                        <select id="insuranceAutoRenew">
+                                            <option value="yes">是</option>
+                                            <option value="no">否</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="insurancePurchaseChannel">购买渠道</label>
+                                        <input type="text" id="insurancePurchaseChannel" placeholder="如：线上、线下等">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="insuranceStatus">状态</label>
+                                        <select id="insuranceStatus">
+                                            <option value="active">有效</option>
+                                            <option value="expired">已过期</option>
+                                            <option value="cancelled">已取消</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="insuranceDescription">备注</label>
+                                    <textarea id="insuranceDescription"></textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label for="insuranceFileUpload">上传保单文件</label>
+                                    <input type="file" id="insuranceFileUpload" accept=".pdf,.jpg,.jpeg,.png">
+                                    <div id="insuranceFilePreview" style="margin-top: 10px;"></div>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="submit" class="btn">保存</button>
+                                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('insuranceFormContainer').style.display = 'none';">取消</button>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <!-- 保险分类管理表单 -->
+                        <div id="insuranceCategoriesFormContainer" class="form-container" style="display: none;">
+                            <h3>管理保险分类</h3>
+                            <div class="categories-list" id="insuranceCategoriesList">
+                                <!-- 分类列表将通过JavaScript动态生成 -->
+                            </div>
+                            <div class="add-category">
+                                <input type="text" id="insuranceNewCategory" placeholder="输入新分类">
+                                <button class="btn" onclick="addInsuranceCategory()">添加</button>
+                            </div>
+                            <div class="form-actions">
+                                <button type="button" class="btn" onclick="document.getElementById('insuranceCategoriesFormContainer').style.display = 'none';">关闭</button>
+                            </div>
+                        </div>
+                        
+                        <!-- 家庭成员管理表单 -->
+                        <div id="familyMembersFormContainer" class="form-container" style="display: none;">
+                            <h3>管理家庭成员</h3>
+                            <div class="categories-list" id="familyMembersList">
+                                <!-- 成员列表将通过JavaScript动态生成 -->
+                            </div>
+                            <div class="form-group">
+                                <label for="familyMemberName">添加成员</label>
+                                <input type="text" id="familyMemberName">
+                                <button class="btn" onclick="addFamilyMember()">添加</button>
+                            </div>
+                            <div class="form-actions">
+                                <button type="button" class="btn" onclick="document.getElementById('familyMembersFormContainer').style.display = 'none';">关闭</button>
+                            </div>
+                        </div>
+                        
+                        <!-- 保单表格 -->
+                        <div class="table-container">
+                            <table id="insuranceTable">
+                                <thead>
+                                    <tr>
+                                        <th class="col-basic">序号</th>
+                                        <th class="col-basic">被保险人 <button class="sort-btn" onclick="sortInsurances('insured')">↑↓</button></th>
+                                        <th class="col-basic">保险名 <button class="sort-btn" onclick="sortInsurances('name')">↑↓</button></th>
+                                        <th class="col-basic">保险类型</th>
+                                        <th class="col-basic">保费</th>
+                                        <th class="col-basic">续保时间 <button class="sort-btn" onclick="sortInsurances('renewalDate')">↑↓</button></th>
+                                        <th class="col-details">缴费年限</th>
+                                        <th class="col-details">保障期限</th>
+                                        <th class="col-details">保额</th>
+                                        <th class="col-details">投保人</th>
+                                        <th class="col-details">保险公司</th>
+                                        <th class="col-details">受益人</th>
+                                        <th class="col-basic">自动续保</th>
+                                        <th class="col-details">购买渠道</th>
+                                        <th class="col-details">备注</th>
+                                        <th class="col-basic">操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="insuranceTableBody">
+                                    <!-- 保单将通过JavaScript动态添加 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+                
+                <!-- 说明书页面 -->
+                <div id="manual-page" class="page">
+                    <section class="manual-section">
+                        <div class="section-header">
+                            <h2>使用说明</h2>
+                        </div>
+                        
+                        <div class="manual-content">
+                            <h3>1. 系统介绍</h3>
+                            <p>本系统是一个家庭资产管理系统，用于管理家庭的资产、负债、收支等财务信息。系统提供了资产概览、固定资产、存款管理、投资收益、负债管理、收支分析、代办事项和保单管理等功能模块，帮助用户全面了解和管理家庭财务状况。</p>
+                            
+                            <h3>2. 功能模块</h3>
+                            <h4>2.1 资产概览</h4>
+                            <p>资产概览模块显示家庭的金融资产、长期负债、固定资产和应收款等信息，并提供金融资产风险分布的图表展示。用户可以通过年月选择器查看不同时期的资产状况。</p>
+                            
+                            <h4>2.2 固定资产</h4>
+                            <p>固定资产模块用于管理家庭的固定资产，如房产、车辆、设备等。用户可以添加、编辑、删除固定资产，并查看固定资产的详细信息和处置记录。</p>
+                            
+                            <h4>2.3 存款管理</h4>
+                            <p>存款管理模块用于管理家庭的存款信息，包括银行名称、存款金额、利率、期限等。用户可以添加、编辑、删除存款，并查看存款的到期时间和利息收益。</p>
+                            
+                            <h4>2.4 投资收益</h4>
+                            <p>投资收益模块用于记录家庭的投资收益情况，包括股票基金、存款理财、P2P等投资类型。用户可以添加、编辑、删除投资收益记录，并查看历年投资收益趋势。</p>
+                            
+                            <h4>2.5 负债管理</h4>
+                            <p>负债管理模块用于管理家庭的负债信息，包括长期负债、中期负债和短期负债。用户可以添加、编辑、删除负债，并查看负债的详细信息和还款计划。</p>
+                            
+                            <h4>2.6 收支分析</h4>
+                            <p>收支分析模块用于记录和分析家庭的收入和支出情况。用户可以添加、编辑、删除收支记录，并查看历年收支趋势和分类明细。</p>
+                            
+                            <h4>2.7 代办事项</h4>
+                            <p>代办事项模块用于管理家庭的待办事项，包括工作、生活、财务等分类。用户可以添加、编辑、删除待办事项，并设置提醒时间。</p>
+                            
+                            <h4>2.8 保单管理</h4>
+                            <p>保单管理模块用于管理家庭的保险保单，包括医保、新农合、意外险、医疗险、重疾险、寿险等类型。用户可以添加、编辑、删除保单，并查看保单的详细信息和到期提醒。</p>
+                            
+                            <h3>3. 操作指南</h3>
+                            <h4>3.1 添加数据</h4>
+                            <p>在每个模块中，点击"添加"按钮，填写相应的表单信息，然后点击"保存"按钮即可添加数据。</p>
+                            
+                            <h4>3.2 编辑数据</h4>
+                            <p>在每个模块的表格中，点击编辑按钮（✏️），修改相应的表单信息，然后点击"保存"按钮即可编辑数据。</p>
+                            
+                            <h4>3.3 删除数据</h4>
+                            <p>在每个模块的表格中，点击删除按钮（🗑️），确认删除后即可删除数据。</p>
+                            
+                            <h4>3.4 导入/导出数据</h4>
+                            <p>在每个模块中，点击"Excel导入"按钮可以导入Excel格式的数据，点击"导出"按钮可以导出数据为Excel格式。</p>
+                            
+                            <h4>3.5 管理分类</h4>
+                            <p>在每个模块中，点击"管理分类"按钮可以添加、删除和编辑分类信息。</p>
+                            
+                            <h3>4. 分类说明</h3>
+                            <h4>4.1 资产明细分类</h4>
+                            <ul>
+                                <li><strong>安全</strong>：低风险资产，如银行存款、货币基金等。</li>
+                                <li><strong>稳健</strong>：中等风险资产，如债券、混合基金等。</li>
+                                <li><strong>高风险</strong>：高风险资产，如股票、股票型基金等。</li>
+                            </ul>
+                            
+                            <h4>4.2 资产类型</h4>
+                            <ul>
+                                <li><strong>金融资产</strong>：现金、存款、股票、基金等。</li>
+                                <li><strong>固定资产</strong>：房产、车辆、设备等。</li>
+                                <li><strong>长期负债</strong>：房贷、车贷等长期债务。</li>
+                                <li><strong>应收款</strong>：借给他人的钱、应收账款等。</li>
+                            </ul>
+                            
+                            <h4>4.3 存款明细分类</h4>
+                            <ul>
+                                <li><strong>一线房产</strong>：一线城市的房产。</li>
+                                <li><strong>车位</strong>：停车位。</li>
+                                <li><strong>汽车</strong>：汽车。</li>
+                                <li><strong>农村宅基地</strong>：农村的宅基地。</li>
+                                <li><strong>黄金</strong>：黄金等贵金属。</li>
+                            </ul>
+                            
+                            <h4>4.4 投资收益分类</h4>
+                            <ul>
+                                <li><strong>股票基金</strong>：股票和股票型基金。</li>
+                                <li><strong>存款理财</strong>：银行存款和理财产品。</li>
+                                <li><strong>P2P</strong>：P2P网络借贷。</li>
+                            </ul>
+                            
+                            <h4>4.5 收入明细分类</h4>
+                            <ul>
+                                <li><strong>工资</strong>：工资收入。</li>
+                                <li><strong>理财</strong>：理财收益。</li>
+                                <li><strong>父母赞助</strong>：父母提供的资金。</li>
+                                <li><strong>其他</strong>：其他收入。</li>
+                            </ul>
+                            
+                            <h4>4.6 支出明细分类</h4>
+                            <ul>
+                                <li><strong>日常消费</strong>：日常的生活消费。</li>
+                                <li><strong>房贷</strong>：房屋贷款。</li>
+                                <li><strong>固定资产</strong>：购买固定资产的支出。</li>
+                            </ul>
+                            
+                            <h4>4.7 保单明细分类</h4>
+                            <ul>
+                                <li><strong>医保</strong>：医疗保险。</li>
+                                <li><strong>新农合</strong>：新型农村合作医疗。</li>
+                                <li><strong>意外险</strong>：意外伤害保险。</li>
+                                <li><strong>医疗险</strong>：医疗费用保险。</li>
+                                <li><strong>重疾险</strong>：重大疾病保险。</li>
+                                <li><strong>寿险</strong>：人寿保险。</li>
+                            </ul>
+                            
+                            <h3>5. 注意事项</h3>
+                            <ul>
+                                <li>系统数据存储在本地浏览器中，建议定期导出数据备份。</li>
+                                <li>导入Excel数据时，请确保数据格式正确，否则可能导致导入失败。</li>
+                                <li>添加资产时，金额可以为负数，表示负债。</li>
+                                <li>分类标签的颜色可以在分类管理中自定义。</li>
+                            </ul>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+
+        
+        <footer>
+            <p>&copy; 2026 家庭资产管理系统</p>
+        </footer>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
